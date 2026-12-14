@@ -14,7 +14,7 @@ export DEPLOY_OPENGL=1
 export DEPLOY_VULKAN=1
 
 # Deploy dependencies
-quick-sharun /usr/bin/RMG /usr/lib/RMG
+quick-sharun /usr/bin/RMG /usr/lib/RMG /usr/share/RMG
 
 # Additional changes can be done in between here
 
