@@ -1,0 +1,94 @@
+diff --git a/Source/RMG-Core/CMakeLists.txt b/Source/RMG-Core/CMakeLists.txt
+index e29fb3e..745184a 100644
+--- a/Source/RMG-Core/CMakeLists.txt
++++ b/Source/RMG-Core/CMakeLists.txt
+@@ -13,6 +13,10 @@ endif(WIN32)
+ 
+ if (NOT PORTABLE_INSTALL)
+     include(GNUInstallDirs)
++    file(RELATIVE_PATH CORE_INSTALL_LIBDIR_RELATIVE
++        "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}")
++    file(RELATIVE_PATH CORE_INSTALL_DATADIR_RELATIVE
++        "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_DATADIR}")
+ endif(NOT PORTABLE_INSTALL)
+ 
+ configure_file(Config.hpp.in Config.hpp)
+diff --git a/Source/RMG-Core/Config.hpp.in b/Source/RMG-Core/Config.hpp.in
+index 4f08982..d21cd62 100644
+--- a/Source/RMG-Core/Config.hpp.in
++++ b/Source/RMG-Core/Config.hpp.in
+@@ -13,8 +13,8 @@
+ #define CORE_VERSION "${GIT_VERSION}"
+ 
+ #ifndef PORTABLE_INSTALL
+-#define CORE_INSTALL_LIBDIR  "${CMAKE_INSTALL_FULL_LIBDIR}"
+-#define CORE_INSTALL_DATADIR "${CMAKE_INSTALL_FULL_DATADIR}"
++#define CORE_INSTALL_LIBDIR  "${CORE_INSTALL_LIBDIR_RELATIVE}"
++#define CORE_INSTALL_DATADIR "${CORE_INSTALL_DATADIR_RELATIVE}"
+ #endif // PORTABLE_INSTALL
+ 
+ #endif // CORE_CONFIG_HPP
+diff --git a/Source/RMG-Core/Directories.cpp b/Source/RMG-Core/Directories.cpp
+index 88b3f7e..ea45672 100644
+--- a/Source/RMG-Core/Directories.cpp
++++ b/Source/RMG-Core/Directories.cpp
+@@ -39,7 +39,6 @@ static std::filesystem::path l_SharedDataPathOverride;
+ // Local Functions
+ //
+ 
+-#ifdef PORTABLE_INSTALL
+ static std::filesystem::path get_exe_directory(void)
+ {
+     static std::filesystem::path directory;
+@@ -70,6 +69,12 @@ static std::filesystem::path get_exe_directory(void)
+ #endif // _WIN32
+     return directory.make_preferred();
+ }
++
++#ifndef PORTABLE_INSTALL
++static std::filesystem::path get_install_directory(const std::filesystem::path& relativePath)
++{
++    return (get_exe_directory() / relativePath).lexically_normal().make_preferred();
++}
+ #endif // PORTABLE_INSTALL
+ 
+ #ifdef _WIN32
+@@ -214,8 +219,8 @@ CORE_EXPORT std::filesystem::path CoreGetLibraryDirectory(void)
+     }
+     else
+     {
+-        directory = CORE_INSTALL_LIBDIR;
+-        directory += "/RMG";
++        directory = get_install_directory(CORE_INSTALL_LIBDIR);
++        directory /= "RMG";
+     }
+ #endif // PORTABLE_INSTALL
+     return directory.make_preferred();
+@@ -423,8 +428,8 @@ CORE_EXPORT std::filesystem::path CoreGetSharedDataDirectory(void)
+     }
+     else
+     {
+-        directory = CORE_INSTALL_DATADIR;
+-        directory += "/RMG";
++        directory = get_install_directory(CORE_INSTALL_DATADIR);
++        directory /= "RMG";
+     }
+ #endif // PORTABLE_INSTALL
+     return directory.make_preferred();
+diff --git a/Source/RMG/CMakeLists.txt b/Source/RMG/CMakeLists.txt
+index 94ce471..50be0bd 100644
+--- a/Source/RMG/CMakeLists.txt
++++ b/Source/RMG/CMakeLists.txt
+@@ -130,6 +130,12 @@ if (PORTABLE_INSTALL)
+     set_target_properties(RMG PROPERTIES
+         INSTALL_RPATH "$ORIGIN"
+     )
++else()
++    file(RELATIVE_PATH RMG_LIBDIR_RELATIVE
++        "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}")
++    set_target_properties(RMG PROPERTIES
++        INSTALL_RPATH "$ORIGIN/${RMG_LIBDIR_RELATIVE}"
++    )
+ endif(PORTABLE_INSTALL)
+ 
+ target_include_directories(RMG PRIVATE 
