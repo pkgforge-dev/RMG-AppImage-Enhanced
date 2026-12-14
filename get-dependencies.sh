@@ -36,15 +36,10 @@ echo "---------------------------------------------------------------"
 git clone https://github.com/Rosalie241/RMG.git ./rmg
 cd ./rmg
 
-# Determine to build nightly or stable
-if [ "${DEVEL_RELEASE-}" = 1 ]; then
-	git rev-parse --short HEAD > ~/version
-else
-	git fetch --tags origin
-	TAG=$(git tag --sort=-v:refname | grep -vi 'rc\|alpha\|beta' | head -1)
-	git checkout "$TAG"
-	echo "${TAG#v}" > ~/version
-fi
+git fetch --tags origin
+TAG=$(git tag --sort=-v:refname | grep -vi 'rc\|alpha\|beta' | head -1)
+git checkout "$TAG"
+echo "${TAG#v}" > ~/version
 
 # Make installed paths relative to the executable so the app is relocatable
 git apply ../patches/rmg-relocatable.patch
