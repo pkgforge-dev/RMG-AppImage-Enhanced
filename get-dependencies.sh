@@ -7,17 +7,13 @@ ARCH=$(uname -m)
 echo "Installing package dependencies..."
 echo "---------------------------------------------------------------"
 pacman -Syu --noconfirm \
-	base-devel        \
 	cmake             \
-	freetype2         \
-	git               \
 	hidapi            \
 	libsamplerate     \
 	libusb            \
 	minizip           \
 	nasm              \
 	ninja             \
-	qt6-base          \
 	qt6-svg           \
 	qt6-websockets    \
 	sdl3              \
